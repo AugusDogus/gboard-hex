@@ -11,7 +11,7 @@ scripts/patch_gboard.sh /path/to/gboard.xapk build/local
 
 The Gradle target builds `patches/build/libs/gboard-hex-voice-0.1.0.mpp`. Load it under **Sources → Add → Local** in Morphe Manager, or use the script above to select the same patches as the downloadable keyboard. Use **Hex engine** by itself for dictation. The alternate **Hex voice typing** patch switches keyboards or opens a sheet.
 
-Morphe creates a signing key on the first local build. Keep it private and back it up. The keyboard and spell checker must share a signer. The public updater accepts only project-signed keyboards, so update personal builds with the same local key.
+Morphe creates a signing key on the first local build. Keep it private and back it up. The keyboard and spell checker must share a signer. The built-in updater accepts only project-signed keyboards, so update personal builds with the same local key.
 
 ## How the mic works
 
@@ -25,7 +25,7 @@ Public builds use reviewed boolean and numeric flags from a generic Android emul
 
 The build service stages signed APKs and a Morphe bundle for a stable ARM64 version. The release workflow verifies the files and publishes them with checksums. Stock Gboard archives, build logs and signing keys stay outside this repository.
 
-`scripts/build_updater.sh` runs the release selection tests and builds the updater with the same local keystore. It checks the GitHub release digest, package identity and signing certificate before using Android’s PackageInstaller. A higher version code wins. A rebuild with the same code can replace only a known earlier build.
+`./gradlew :extension:testReleases` runs the release selection tests. The **Keyboard updates** patch adds a settings entry and an opt-in, persisted JobScheduler job to the keyboard APK. The keyboard checks the GitHub release digest, package identity and signing certificate before using Android’s PackageInstaller. A higher version code wins. A rebuild with the same code can replace only a known earlier build.
 
 Project signing certificate (SHA-256)
 

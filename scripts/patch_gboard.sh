@@ -13,12 +13,12 @@ mkdir -p "$output"
 cd "$root"
 
 ./prepare-deps.sh
-./gradlew :patches:build --no-daemon
+./gradlew :extension:testReleases :patches:build --no-daemon
 
 java -jar deps/morphe-desktop-2.5.0-all.jar patch \
   -p deps/patches-2.5.0.mpp -e "Clone app" \
   -O packageName=com.google.android.inputmethod.latin.hexengine \
-  -p patches/build/libs/gboard-hex-voice-0.1.0.mpp -e "Hex engine" -e "Spell-check suggestions in strip" -e "Stock Gboard flags" -e "Skip signature self-check" \
+  -p patches/build/libs/gboard-hex-voice-0.1.0.mpp -e "Hex engine" -e "Keyboard updates" -e "Spell-check suggestions in strip" -e "Stock Gboard flags" -e "Skip signature self-check" \
   --exclusive --validate \
   -r "$output/patch-result.json" \
   -o "$output/gboard-hex.apk" \

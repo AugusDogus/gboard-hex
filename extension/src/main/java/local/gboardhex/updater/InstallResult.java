@@ -7,22 +7,26 @@ import android.content.pm.PackageInstaller;
 
 public final class InstallResult extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            UpdateJob.reconcile(context);
+            if (UpdateJob.optedIn(context)) UpdateJob.report(context, "Keyboard updated.");
+            return;
+        }
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirmation = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
-            UpdateJob.report(context, "Android needs confirmation. Open this app and tap Check now if the prompt closed.");
+            UpdateJob.report(context, "Android needs confirmation. Tap Check for updates to retry.");
             if (confirmation != null && intent.getBooleanExtra("manual", false) && SettingsActivity.visible) {
                 context.startActivity(confirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else {
                 int id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1);
                 if (id >= 0) context.getPackageManager().getPackageInstaller().abandonSession(id);
             }
-        } else if (status == PackageInstaller.STATUS_SUCCESS && Installer.ownsUpdates(context)) {
-            if (UpdateJob.ensureScheduled(context)) UpdateJob.report(context, "Installation complete.");
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            UpdateJob.report(context, "Keyboard installed. Android still lists another installer. Retry setup.");
+            UpdateJob.reconcile(context);
+            UpdateJob.report(context, "Keyboard updated.");
         } else {
-            UpdateJob.report(context, "Android did not complete the update (status " + status + "). Tap Check now to retry.");
+            UpdateJob.report(context, "Android didn’t install the update (status " + status + "). Tap Check for updates to retry.");
         }
     }
 }

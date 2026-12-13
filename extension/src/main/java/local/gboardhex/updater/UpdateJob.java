@@ -22,11 +22,12 @@ import org.json.JSONException;
 
 public final class UpdateJob extends JobService {
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
-    private static final int ID = 42;
+    // Job IDs are shared with Gboard and its bundled libraries.
+    static final int ID = 0x484558;
     private Future<?> work;
 
     static SharedPreferences state(Context context) {
-        return context.getSharedPreferences("updates", MODE_PRIVATE);
+        return context.getSharedPreferences("gboard_hex_updates", MODE_PRIVATE);
     }
 
     static void report(Context context, String message) {
@@ -34,15 +35,23 @@ public final class UpdateJob extends JobService {
         state(context).edit().putString("status", message + "\n" + when).apply();
     }
 
-    static boolean scheduled(Context context) {
-        return context.getSystemService(JobScheduler.class).getPendingJob(ID) != null;
+    static boolean optedIn(Context context) {
+        return state(context).getBoolean("automatic", false);
     }
 
-    // Installer callbacks and activity resume can arrive in either order. Only an explicit pause
-    // should keep an approved installer from restoring a missing job.
-    static boolean ensureScheduled(Context context) {
-        if (state(context).getBoolean("paused", false) || scheduled(context)) return true;
-        if (!context.getPackageManager().canRequestPackageInstalls() || !Installer.ownsUpdates(context)) return false;
+    static boolean enabled(Context context) {
+        return optedIn(context) && context.getPackageManager().canRequestPackageInstalls()
+                && context.getSystemService(JobScheduler.class).getPendingJob(ID) != null;
+    }
+
+    static void reconcile(Context context) {
+        if (android.os.Build.VERSION.SDK_INT < 34) return;
+        JobScheduler scheduler = context.getSystemService(JobScheduler.class);
+        if (!optedIn(context) || !context.getPackageManager().canRequestPackageInstalls()) {
+            if (scheduler.getPendingJob(ID) != null) scheduler.cancel(ID);
+            return;
+        }
+        if (scheduler.getPendingJob(ID) != null) return;
         JobInfo job = new JobInfo.Builder(ID, new ComponentName(context, UpdateJob.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setRequiresDeviceIdle(true)
@@ -50,24 +59,21 @@ public final class UpdateJob extends JobService {
                 .setPersisted(true)
                 .setPeriodic(TimeUnit.HOURS.toMillis(6))
                 .build();
-        if (context.getSystemService(JobScheduler.class).schedule(job) == JobScheduler.RESULT_SUCCESS) return true;
-        report(context, "Could not schedule updates. Open this app and try again.");
-        return false;
+        if (scheduler.schedule(job) != JobScheduler.RESULT_SUCCESS)
+            report(context, "Android couldn’t schedule updates. Try enabling them again.");
     }
 
-    static void enable(Context context) {
-        state(context).edit().putBoolean("paused", false).apply();
-        if (ensureScheduled(context)) report(context, "Automatic updates enabled.");
-    }
-
-    static void pause(Context context) {
-        state(context).edit().putBoolean("paused", true).apply();
-        context.getSystemService(JobScheduler.class).cancel(ID);
-        report(context, "Automatic updates paused.");
+    static void setAutomatic(Context context, boolean automatic) {
+        state(context).edit().putBoolean("automatic", automatic).remove("status").apply();
+        reconcile(context);
     }
 
     static void check(Context context, boolean manual) {
         try {
+            if (!manual && !enabled(context)) {
+                reconcile(context);
+                return;
+            }
             if (!context.getPackageManager().getPackageInstaller().getMySessions().isEmpty()) {
                 report(context, "An installation is already in progress.");
                 return;
@@ -79,39 +85,28 @@ public final class UpdateJob extends JobService {
             if (latest == null) throw new UpdateError("GitHub has no verified stable release.");
             File installed = new File(current.applicationInfo.sourceDir);
             String hash = Installer.digest(installed);
-            boolean initial = !Installer.ownsUpdates(context);
-            boolean update = latest.shouldInstall(versions, current.getLongVersionCode(), hash);
+            if (!latest.shouldInstall(versions, current.getLongVersionCode(), hash)) {
+                report(context, hash.equals(latest.sha) ? "Your keyboard is up to date."
+                        : "No verified upgrade for this build. Your keyboard is unchanged.");
+                return;
+            }
             if (!context.getPackageManager().canRequestPackageInstalls()) {
-                report(context, "Allow installation from this app to finish setup.");
+                report(context, "An update is available. Allow installs from Gboard Hex to continue.");
                 return;
             }
-            if (initial && !manual) {
-                report(context, "Open Gboard Hex Updates to confirm the installer.");
-                return;
-            }
-            if (!update && !initial) {
-                report(context, "No newer stable build available.");
-                return;
-            }
-            if (!update && !hash.equals(latest.sha)) {
-                report(context, "This build differs from the stable release. Kept the installed keyboard.");
-                return;
-            }
-            File apk = update ? File.createTempFile("keyboard", ".apk", context.getCacheDir()) : installed;
+            File apk = new File(context.getCacheDir(), "gboard-hex-update.apk");
             try {
-                if (update) {
-                    report(context, "Downloading " + latest.version + "…");
-                    github.download(latest, apk);
-                }
+                report(context, "Downloading the keyboard update…");
+                github.download(latest, apk);
                 if (Thread.currentThread().isInterrupted() || (!manual &&
                         context.getSystemService(PowerManager.class).isInteractive())) {
                     report(context, "Update deferred until the phone is idle.");
                     return;
                 }
-                report(context, "Verifying and installing " + latest.version + "…");
+                report(context, "Verifying and installing the update…");
                 Installer.submit(context, apk, latest, manual, current.applicationInfo.sourceDir);
             } finally {
-                if (update) apk.delete();
+                apk.delete();
             }
         } catch (UpdateError e) {
             report(context, e.getMessage());

@@ -27,9 +27,11 @@ For spelling corrections in the suggestion strip, install the [spell checker](ht
 
 ## Automatic updates
 
-On Android 14 or newer, install [Gboard Hex Updates](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex-updater.apk). Tap **Open settings**, turn on **Allow from this source**, then return and tap **Finish setup**. Confirm the keyboard update once so Android recognizes the updater as its installer.
+On Android 14 or newer, tap the gear on the patched keyboard. Open **Keyboard updates**, switch on **Automatic updates** and enable **Allow from this source** in Android settings. Return to the keyboard and tap **Check for updates** to check immediately.
 
-The phone checks GitHub about every six hours while idle, including on mobile data. It verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Open the updater to check the last result, retry or pause. No PC or GitHub account required.
+Gboard Hex checks GitHub about every six hours while idle, including on mobile data. It verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Turn the switch off to stop automatic checks.
+
+**Moving from the old updater?** Install the latest keyboard over your existing one, then enable automatic updates in the keyboard. Once the switch stays on, uninstall **Gboard Hex Updates**. Keep the spell checker if you use it.
 
 ## Compatibility and trust
 
@@ -39,4 +41,4 @@ A keyboard can read what you type. Only install builds you trust. The patched AP
 
 Independent project. No affiliation with Google, Hex or Morphe. [GPL-3.0-or-later](LICENSE) covers the patch and companion code. Gboard belongs to Google.
 
-The updater uses the [Hex Android mark](https://github.com/anomalyco/hex/blob/dev/android/app/src/main/res/drawable/hex_mark.xml) under the [MIT license](docs/hex-license.txt).
+The keyboard update screen uses the [Hex Android mark](https://github.com/anomalyco/hex/blob/dev/android/app/src/main/res/drawable/hex_mark.xml) under the [MIT license](docs/hex-license.txt).

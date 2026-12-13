@@ -29,3 +29,11 @@ tasks.register<JavaExec>("dex") {
         "--output", output.get().asFile, tasks.jar.get().archiveFile.get().asFile,
     )
 }
+
+val testReleases = tasks.register<JavaExec>("testReleases") {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "local.gboardhex.updater.ReleaseTest"
+    enableAssertions = true
+}
+tasks.check { dependsOn(testReleases) }

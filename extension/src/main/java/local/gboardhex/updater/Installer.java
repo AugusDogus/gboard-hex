@@ -25,20 +25,11 @@ final class Installer {
 
     static PackageInfo installed(Context context) throws IOException {
         try {
-            PackageInfo info = context.getPackageManager().getPackageInfo(PACKAGE, SIGNING);
+            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), SIGNING);
             verifySigner(info);
             return info;
         } catch (PackageManager.NameNotFoundException e) {
-            throw new UpdateError("Install Gboard Hex first. This app only updates existing copies.", e);
-        }
-    }
-
-    static boolean ownsUpdates(Context context) {
-        try {
-            return context.getPackageName().equals(
-                    context.getPackageManager().getInstallSourceInfo(PACKAGE).getInstallingPackageName());
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
+            throw new UpdateError("Could not verify this keyboard. Reopen settings and try again.", e);
         }
     }
 
@@ -48,7 +39,7 @@ final class Installer {
         }
         Signature[] signers = info.signingInfo.getApkContentsSigners();
         if (signers.length != 1 || !CERT.equals(hex(sha256().digest(signers[0].toByteArray())))) {
-            throw new UpdateError("The keyboard signing certificate changed. Update refused.");
+            throw new UpdateError("Only official Gboard Hex builds can use this update feed.");
         }
     }
 
@@ -91,7 +82,7 @@ final class Installer {
         PackageInstaller installer = pm.getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        params.setAppPackageName(PACKAGE);
+        params.setAppPackageName(context.getPackageName());
         params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id = installer.createSession(params);
         boolean committed = false;
@@ -105,7 +96,7 @@ final class Installer {
                     .putExtra("manual", manual);
             PendingIntent result = PendingIntent.getBroadcast(context, id, callback,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-            if (Thread.currentThread().isInterrupted() || (!manual && (!UpdateJob.scheduled(context)
+            if (Thread.currentThread().isInterrupted() || (!manual && (!UpdateJob.enabled(context)
                     || context.getSystemService(android.os.PowerManager.class).isInteractive()))) {
                 throw new UpdateError("Update deferred until the phone is idle.");
             }

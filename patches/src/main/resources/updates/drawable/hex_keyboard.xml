@@ -32,7 +32,7 @@
         <path android:fillColor="#C9DCFF" android:pathData="M87,116h86q4,0 4,4v6q0,4 -4,4h-86q-4,0 -4,-4v-6q0,-4 4,-4"/>
         <path android:fillColor="#C9DCFF" android:pathData="M185,116h12q4,0 4,4v6q0,4 -4,4h-12q-4,0 -4,-4v-6q0,-4 4,-4"/>
     </group>
-    <path android:fillColor="#A5E9D4" android:strokeColor="@color/surface" android:strokeWidth="5"
+    <path android:fillColor="#A5E9D4" android:strokeColor="#111318" android:strokeWidth="5"
         android:pathData="M207,6a36,36 0,1 1,0 72a36,36 0,1 1,0 -72"/>
     <group android:scaleX="0.84" android:scaleY="0.84" android:translateX="180.12" android:translateY="15.12">
         <path android:pathData="M32,4 L57,18.5 L57,45.5 L32,60 L7,45.5 L7,18.5 Z M32,15 L48,24.25 L48,39.75 L32,49 L16,39.75 L16,24.25 Z"

@@ -13,8 +13,12 @@ verify_apk() {
   printf '%s\n' "${badging%%$'\n'*}"
 }
 verify_apk gboard-hex-spell-relay.apk local.gboardhex.spellrelay >/dev/null
-verify_apk gboard-hex-updater.apk local.gboardhex.updater >/dev/null
 keyboard=$(verify_apk gboard-hex.apk com.google.android.inputmethod.latin.hexengine)
+manifest=$(aapt dump xmltree gboard-hex.apk AndroidManifest.xml)
+for entry in android.permission.REQUEST_INSTALL_PACKAGES android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION \
+             local.gboardhex.updater.SettingsActivity local.gboardhex.updater.UpdateJob local.gboardhex.updater.InstallResult; do
+  grep -Fq "$entry" <<< "$manifest" || { echo "Missing $entry in the keyboard" >&2; exit 1; }
+done
 pattern="versionCode='([0-9]+)' versionName='([0-9.]+-release-arm64-v8a)'"
 [[ "$keyboard" =~ $pattern ]] || { echo "Expected stable ARM64 Gboard" >&2; exit 1; }
 code=${BASH_REMATCH[1]}
