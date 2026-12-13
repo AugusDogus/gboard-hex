@@ -22,7 +22,9 @@ private const val SPELL_SERVICE = "com.android.inputmethod.latin.spellcheck.Andr
 private const val SPELL_LABEL = "@string/gboard_hex_spell_checker"
 
 private val spellCheckerPatch = resourcePatch {
-    execute {
+    // Morphe finalizes in reverse patch name order. Keep "Android spell checking" before
+    // "Clone app" so cloning finishes before we declare the fixed legacy permission name.
+    finalize {
         // Android's picker reads the label from the spell-checker metadata. Keep Gboard's
         // original service, settings activity and language list, including new Play subtypes.
         resourceXml("res/values/strings.xml").use { xml ->
@@ -41,6 +43,11 @@ private val spellCheckerPatch = resourcePatch {
             service.setAttribute("android:label", SPELL_LABEL)
 
             // Keep existing relay users working until they select the built-in service.
+            // The old app also declares this permission, but may never have been installed.
+            manifest.root.appendChild("permission") {
+                setAttribute("android:name", RELAY_PERMISSION)
+                setAttribute("android:protectionLevel", "signature")
+            }
             manifest.elements("application").first().appendChild("service") {
                 setAttribute("android:name", "local.gboardhex.RelaySpellCheckerService")
                 setAttribute("android:exported", "true")
@@ -64,7 +71,7 @@ private object SpellcheckerFlagsFingerprint : Fingerprint(
  */
 @Suppress("unused")
 val spellcheckChipsPatch = bytecodePatch(
-    name = "Spell-check suggestions in strip",
+    name = "Android spell checking",
     description = "Tapping a misspelled word shows corrections in Gboard's suggestion strip, as in stock Gboard, " +
         "instead of the app's popup. Select Gboard Hex as the system spell checker.",
 ) {

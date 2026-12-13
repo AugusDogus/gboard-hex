@@ -20,6 +20,14 @@ for entry in com.android.inputmethod.latin.spellcheck.AndroidSpellCheckerService
              local.gboardhex.updater.SettingsActivity local.gboardhex.updater.UpdateJob local.gboardhex.updater.InstallResult; do
   grep -Fq "$entry" <<< "$manifest" || { echo "Missing $entry in the keyboard" >&2; exit 1; }
 done
+# The keyboard must declare the signature permission even on phones without the old relay.
+awk '
+  /E: permission \(/ {declaring=1; next}
+  /E: / {declaring=relay=0}
+  declaring && /android:name.*="local\.gboardhex\.permission\.SPELL_RELAY"/ {relay=1}
+  relay && /android:protectionLevel.*\)0x2$/ {found=1}
+  END {exit !found}
+' <<< "$manifest" || { echo "Missing signature permission for legacy spell checking" >&2; exit 1; }
 # Android reads the picker name and available languages from the spell-checker XML.
 read -r label metadata < <(aapt2 dump resources gboard-hex.apk | awk '
   $3 == "string/gboard_hex_spell_checker" {label=$2}
