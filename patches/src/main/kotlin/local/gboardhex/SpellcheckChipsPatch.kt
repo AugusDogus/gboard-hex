@@ -18,15 +18,29 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 private const val FLAG = "enable_spellchecker_chips_ui"
 private const val RELAY_PERMISSION = "local.gboardhex.permission.SPELL_RELAY"
 
-/**
- * Gboard's spell checker under a second, relay-only name (relay/ in this repo). Apps hold their spell-check sessions
- * with the relay, which survives Gboard updates; only the relay's binding here dies on an update, and it rebinds.
- */
-private val relayHostPatch = resourcePatch {
+private const val SPELL_SERVICE = "com.android.inputmethod.latin.spellcheck.AndroidSpellCheckerService"
+private const val SPELL_LABEL = "@string/gboard_hex_spell_checker"
+
+private val spellCheckerPatch = resourcePatch {
     execute {
+        // Android's picker reads the label from the spell-checker metadata. Keep Gboard's
+        // original service, settings activity and language list, including new Play subtypes.
+        resourceXml("res/values/strings.xml").use { xml ->
+            xml.root.appendChild("string") {
+                setAttribute("name", "gboard_hex_spell_checker")
+                text = "Gboard Hex"
+            }
+        }
+        resourceXml("res/xml/spell_checker.xml").use { xml ->
+            require(xml.root.tag == "spell-checker" && xml.root.children("subtype").isNotEmpty())
+            xml.root.setAttribute("android:label", SPELL_LABEL)
+        }
         resourceXml("AndroidManifest.xml").use { manifest ->
-            // The relay declares this signature permission (Clone app would rename a declaration here), so only an
-            // app signed with Morphe's key, like the relay, can bind.
+            val service = manifest.elementByAttribute("android:name", SPELL_SERVICE)
+            require(service.attribute("android:permission") == "android.permission.BIND_TEXT_SERVICE")
+            service.setAttribute("android:label", SPELL_LABEL)
+
+            // Keep existing relay users working until they select the built-in service.
             manifest.elements("application").first().appendChild("service") {
                 setAttribute("android:name", "local.gboardhex.RelaySpellCheckerService")
                 setAttribute("android:exported", "true")
@@ -52,11 +66,11 @@ private object SpellcheckerFlagsFingerprint : Fingerprint(
 val spellcheckChipsPatch = bytecodePatch(
     name = "Spell-check suggestions in strip",
     description = "Tapping a misspelled word shows corrections in Gboard's suggestion strip, as in stock Gboard, " +
-        "instead of the app's popup. Select the spell-check relay app (or this Gboard) as the system spell checker.",
+        "instead of the app's popup. Select Gboard Hex as the system spell checker.",
 ) {
     compatibleWith(Compatibility(name = "Gboard", packageName = "com.google.android.inputmethod.latin"))
 
-    dependsOn(attachServicePatch, relayHostPatch)
+    dependsOn(attachServicePatch, spellCheckerPatch)
 
     execute {
         val method = SpellcheckerFlagsFingerprint.method

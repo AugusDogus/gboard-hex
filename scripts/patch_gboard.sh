@@ -35,8 +35,7 @@ if [[ -n "$expected_cert" ]] && ! grep -q "certificate SHA-256 digest: $expected
 fi
 "$build_tool/aapt" dump badging "$output/gboard-hex.apk" > "$output/badging.txt"
 grep -q "package: name='com.google.android.inputmethod.latin.hexengine'" "$output/badging.txt"
-"$root/scripts/build_relay.sh" "$output"
 (
   cd "$output"
-  sha256sum gboard-hex.apk gboard-hex-spell-relay.apk > SHA256SUMS
+  sha256sum gboard-hex.apk > SHA256SUMS
 )

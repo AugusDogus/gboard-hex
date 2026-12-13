@@ -23,7 +23,7 @@ This is a [Morphe](https://github.com/MorpheApp/morphe-manager) patch. The patch
 2. **Install [Gboard Hex](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk)** on an ARM64 phone. Under **Settings → System → Keyboard → On-screen keyboard**, enable the new Gboard and select it in the keyboard switcher. The two keyboards can have the same name.
 3. **Tap the mic** in a text field. Allow microphone access if prompted. Words appear together when you stop. If Google handles dictation, check the Hex lab and turn off **Assistant voice typing** in the patched keyboard.
 
-For spelling corrections in the suggestion strip, install the [spell checker](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex-spell-relay.apk) once. Select **Gboard Hex spell check** under **Settings → System → Languages → Spell checker**. It reconnects when the keyboard updates, even in apps you left open.
+For spelling corrections, choose **Gboard Hex** under **Settings → System → Languages → Spell checker**. Tap a misspelled word to see corrections above the keys. If you installed the old **Gboard Hex spell check** app, switch to **Gboard Hex** before uninstalling it. If an app stops checking spelling after a keyboard update, reopen the text field or restart that app.
 
 ## Automatic updates
 
@@ -31,7 +31,7 @@ On Android 14 or newer, tap the gear on the patched keyboard. Open **Keyboard up
 
 Gboard Hex checks GitHub about every six hours while idle, including on mobile data. It verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Turn the switch off to stop automatic checks.
 
-**Moving from the old updater?** Install the latest keyboard over your existing one, then enable automatic updates in the keyboard. Once the switch stays on, uninstall **Gboard Hex Updates**. Keep the spell checker if you use it.
+**Moving from the old updater?** Install the latest keyboard over your existing one, then enable automatic updates in the keyboard. Once the switch stays on, uninstall **Gboard Hex Updates**.
 
 ## Compatibility and trust
 
@@ -39,6 +39,6 @@ Tested with Gboard 18.8.3 on a Pixel 8 Pro running Android 17. Gboard changes ca
 
 A keyboard can read what you type. Only install builds you trust. The patched APK has a different signature from Google’s and retains Gboard’s network features. If Hex is unavailable, Gboard can fall back to its own voice typing.
 
-Independent project. No affiliation with Google, Hex or Morphe. [GPL-3.0-or-later](LICENSE) covers the patch and companion code. Gboard belongs to Google.
+Independent project. No affiliation with Google, Hex or Morphe. [GPL-3.0-or-later](LICENSE) covers the patch and update code. Gboard belongs to Google.
 
 The keyboard update screen uses the [Hex Android mark](https://github.com/anomalyco/hex/blob/dev/android/app/src/main/res/drawable/hex_mark.xml) under the [MIT license](docs/hex-license.txt).
