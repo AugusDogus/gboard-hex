@@ -38,3 +38,5 @@ Tested with Gboard 18.8.3 on a Pixel 8 Pro running Android 17. Gboard changes ca
 A keyboard can read what you type. Only install builds you trust. The patched APK has a different signature from Google’s and retains Gboard’s network features. If Hex is unavailable, Gboard can fall back to its own voice typing.
 
 Independent project. No affiliation with Google, Hex or Morphe. [GPL-3.0-or-later](LICENSE) covers the patch and companion code. Gboard belongs to Google.
+
+The updater uses the [Hex Android mark](https://github.com/anomalyco/hex/blob/dev/android/app/src/main/res/drawable/hex_mark.xml) under the [MIT license](docs/hex-license.txt).

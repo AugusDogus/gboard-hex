@@ -34,6 +34,9 @@
     </group>
     <path android:fillColor="#A5E9D4" android:strokeColor="@color/surface" android:strokeWidth="5"
         android:pathData="M207,6a36,36 0,1 1,0 72a36,36 0,1 1,0 -72"/>
-    <path android:strokeColor="#114D42" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M207,24v24M196,38l11,11 11,-11M194,59h26"/>
+    <group android:scaleX="0.84" android:scaleY="0.84" android:translateX="180.12" android:translateY="15.12">
+        <path android:pathData="M32,4 L57,18.5 L57,45.5 L32,60 L7,45.5 L7,18.5 Z M32,15 L48,24.25 L48,39.75 L32,49 L16,39.75 L16,24.25 Z"
+            android:strokeWidth="4" android:strokeLineJoin="round" android:strokeColor="#0C4949"/>
+        <path android:pathData="M32,24 L39.5,28.25 L39.5,36.75 L32,41 L24.5,36.75 L24.5,28.25 Z" android:fillColor="#0C4949"/>
+    </group>
 </vector>

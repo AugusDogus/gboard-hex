@@ -34,6 +34,10 @@
                     android:startColor="#C5FFE5" android:endColor="#66DAC4"/>
             </aapt:attr>
         </path>
-        <path android:fillColor="#0C4949" android:fillType="evenOdd" android:pathData="M67.9,31.5Q67.9,29.6 69.8,29.6Q71.7,29.6 71.7,31.5V38.4L74.1,36Q75.5,34.6 76.8,36Q78.1,37.4 76.7,38.7L71.2,44.2Q69.8,45.6 68.4,44.2L62.9,38.7Q61.5,37.4 62.8,36Q64.1,34.6 65.5,36L67.9,38.4Z"/>
+    </group>
+    <group android:scaleX="0.3" android:scaleY="0.3" android:translateX="58" android:translateY="28.9">
+        <path android:pathData="M32,4 L57,18.5 L57,45.5 L32,60 L7,45.5 L7,18.5 Z M32,15 L48,24.25 L48,39.75 L32,49 L16,39.75 L16,24.25 Z"
+            android:strokeWidth="5.4" android:strokeLineJoin="round" android:strokeColor="#0C4949"/>
+        <path android:pathData="M32,24 L39.5,28.25 L39.5,36.75 L32,41 L24.5,36.75 L24.5,28.25 Z" android:fillColor="#0C4949"/>
     </group>
 </vector>
