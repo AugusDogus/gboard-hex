@@ -18,8 +18,7 @@ public final class InstallResult extends BroadcastReceiver {
                 if (id >= 0) context.getPackageManager().getPackageInstaller().abandonSession(id);
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS && Installer.ownsUpdates(context)) {
-            UpdateJob.report(context, "Installation complete.");
-            if (intent.getBooleanExtra("setup", false)) UpdateJob.schedule(context);
+            if (UpdateJob.ensureScheduled(context)) UpdateJob.report(context, "Installation complete.");
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             UpdateJob.report(context, "Keyboard installed. Android still lists another installer. Retry setup.");
         } else {

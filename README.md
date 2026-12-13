@@ -27,7 +27,7 @@ For spelling corrections in the suggestion strip, install the [spell checker](ht
 
 ## Automatic updates
 
-On Android 14 or newer, install [Gboard Hex Updates](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex-updater.apk). Tap **Allow installs**, turn on **Allow from this source**, then return and tap **Finish setup**. Confirm the keyboard update once so Android recognizes the updater as its installer.
+On Android 14 or newer, install [Gboard Hex Updates](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex-updater.apk). Tap **Open settings**, turn on **Allow from this source**, then return and tap **Finish setup**. Confirm the keyboard update once so Android recognizes the updater as its installer.
 
 The phone checks GitHub about every six hours while idle, including on mobile data. It verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Open the updater to check the last result, retry or pause. No PC or GitHub account required.
 

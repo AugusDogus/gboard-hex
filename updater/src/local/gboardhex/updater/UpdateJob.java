@@ -38,8 +38,11 @@ public final class UpdateJob extends JobService {
         return context.getSystemService(JobScheduler.class).getPendingJob(ID) != null;
     }
 
-    static void schedule(Context context) {
-        if (scheduled(context)) return;
+    // Installer callbacks and activity resume can arrive in either order. Only an explicit pause
+    // should keep an approved installer from restoring a missing job.
+    static boolean ensureScheduled(Context context) {
+        if (state(context).getBoolean("paused", false) || scheduled(context)) return true;
+        if (!context.getPackageManager().canRequestPackageInstalls() || !Installer.ownsUpdates(context)) return false;
         JobInfo job = new JobInfo.Builder(ID, new ComponentName(context, UpdateJob.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setRequiresDeviceIdle(true)
@@ -47,11 +50,18 @@ public final class UpdateJob extends JobService {
                 .setPersisted(true)
                 .setPeriodic(TimeUnit.HOURS.toMillis(6))
                 .build();
-        if (context.getSystemService(JobScheduler.class).schedule(job) != JobScheduler.RESULT_SUCCESS)
-            report(context, "Could not schedule updates. Open this app and try again.");
+        if (context.getSystemService(JobScheduler.class).schedule(job) == JobScheduler.RESULT_SUCCESS) return true;
+        report(context, "Could not schedule updates. Open this app and try again.");
+        return false;
+    }
+
+    static void enable(Context context) {
+        state(context).edit().putBoolean("paused", false).apply();
+        if (ensureScheduled(context)) report(context, "Automatic updates enabled.");
     }
 
     static void pause(Context context) {
+        state(context).edit().putBoolean("paused", true).apply();
         context.getSystemService(JobScheduler.class).cancel(ID);
         report(context, "Automatic updates paused.");
     }

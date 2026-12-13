@@ -7,13 +7,13 @@ android="$sdk/platforms/android-36/android.jar"
 output="$PWD/build/updater"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/classes" "$output"
+mkdir -p "$work/generated" "$work/classes" "$output"
 "$tools/aapt2" compile --dir updater/res -o "$work/resources.zip"
 "$tools/aapt2" link -I "$android" --manifest updater/AndroidManifest.xml \
-  --min-sdk-version 34 --target-sdk-version 36 -o "$work/app.apk" "$work/resources.zip"
+  --java "$work/generated" --min-sdk-version 34 --target-sdk-version 36 -o "$work/app.apk" "$work/resources.zip"
 javac --release 11 -d "$work/test" updater/src/local/gboardhex/updater/Release.java updater/test/ReleaseTest.java
 java -ea -cp "$work/test" local.gboardhex.updater.ReleaseTest
-javac --release 11 -cp "$android" -d "$work/classes" updater/src/local/gboardhex/updater/*.java
+javac --release 11 -cp "$android" -d "$work/classes" "$work/generated/local/gboardhex/updater/R.java" updater/src/local/gboardhex/updater/*.java
 find "$work/classes" -name '*.class' -print0 |
   xargs -0 "$tools/d8" --release --min-api 34 --lib "$android" --output "$work"
 (cd "$work" && zip -q app.apk classes.dex)

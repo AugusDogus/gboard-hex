@@ -102,7 +102,7 @@ final class Installer {
                 session.fsync(out);
             }
             Intent callback = new Intent(context, InstallResult.class)
-                    .putExtra("manual", manual).putExtra("setup", !ownsUpdates(context));
+                    .putExtra("manual", manual);
             PendingIntent result = PendingIntent.getBroadcast(context, id, callback,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
             if (Thread.currentThread().isInterrupted() || (!manual && (!UpdateJob.scheduled(context)

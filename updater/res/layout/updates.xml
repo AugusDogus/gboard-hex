@@ -1,0 +1,54 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/scroll" android:background="@color/surface" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal"
+        android:paddingHorizontal="24dp" android:paddingVertical="22dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/mark"/>
+            <TextView style="@style/Step" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_marginStart="12dp" android:textSize="19sp" android:text="Gboard Hex"/>
+            <TextView android:id="@+id/version" style="@style/Body" android:layout_width="wrap_content"
+                android:textSize="14sp"/>
+        </LinearLayout>
+        <Space android:layout_width="1dp" android:layout_height="24dp" android:layout_weight="1"/>
+        <ImageView android:layout_width="254dp" android:layout_height="164dp"
+            android:src="@drawable/keyboard" android:importantForAccessibility="no"/>
+        <TextView android:id="@+id/title" style="@style/Body" android:textSize="33sp"
+            android:letterSpacing="-0.025" android:layout_marginTop="24dp" android:textColor="@color/title"
+            android:accessibilityHeading="true"/>
+        <TextView android:id="@+id/summary" style="@style/Body" android:layout_marginTop="14dp"
+            android:paddingHorizontal="12dp" android:lineSpacingExtra="5dp"/>
+        <LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="32dp" android:orientation="vertical" android:background="@drawable/panel"
+            android:padding="20dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/Number" android:id="@+id/first" android:text="1"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp" android:orientation="vertical">
+                    <TextView style="@style/Step" android:text="Allow installs"/>
+                    <TextView style="@style/Hint" android:id="@+id/permission"/>
+                </LinearLayout>
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="52dp"
+                android:layout_marginVertical="18dp" android:background="#383B44"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/Number" android:id="@+id/second" android:text="2"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp" android:orientation="vertical">
+                    <TextView style="@style/Step" android:text="Confirm the update"/>
+                    <TextView style="@style/Hint" android:text="Return here and approve one keyboard update."/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/status" style="@style/Body" android:layout_marginTop="24dp"
+            android:accessibilityLiveRegion="polite" android:textSize="15sp"/>
+        <Space android:layout_width="1dp" android:layout_height="24dp" android:layout_weight="1.3"/>
+        <Button android:id="@+id/check" style="@style/Action"/>
+        <Button android:id="@+id/toggle" style="@style/Action" android:textColor="@color/accent"
+            android:layout_marginTop="8dp" android:background="?android:attr/selectableItemBackground"/>
+    </LinearLayout>
+</ScrollView>
