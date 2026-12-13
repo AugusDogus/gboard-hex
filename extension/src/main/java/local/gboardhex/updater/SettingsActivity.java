@@ -106,9 +106,15 @@ public final class SettingsActivity extends Activity implements SharedPreference
         check.setAlpha(check.isEnabled() ? 1f : 0.55f);
         if (!supported) return;
         boolean allowed = getPackageManager().canRequestPackageInstalls();
-        automatic.setChecked(UpdateJob.enabled(this));
-        hint.setText(!allowed ? "Turn on “Allow from this source” for this keyboard in Android settings."
-                : "Check every six hours and install verified releases while idle, on Wi-Fi or mobile data.");
+        boolean enabled = UpdateJob.enabled(this);
+        automatic.setChecked(enabled);
+        if (!allowed) {
+            hint.setText("Turn on “Allow from this source” for this keyboard in Android settings.");
+        } else if (enabled) {
+            hint.setText("Checks about every six hours while idle. Updates can download over Wi-Fi or mobile data.");
+        } else {
+            hint.setText("Automatic checks are off. You can still check for updates manually.");
+        }
         check.setText(!allowed ? "Allow installs" : busy ? "Checking…" : "Check for updates");
         status.setText(UpdateJob.state(this).getString("status", ""));
     }

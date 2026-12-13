@@ -13,6 +13,8 @@ public class ReleaseTest {
         assert Release.parse("gboard-43", name, "2026-12-13", "sha256:" + sha, 3, false) == null;
         assert Release.parse("gboard-42", name, "2026-12-13", "", 3, false) == null;
         assert Release.newest(List.of(base)) == null;
+        assert !base.shouldInstall(List.of(base), 41, "");
+        assert Release.parse("gboard-0", name.replace("42", "0"), "2026", "sha256:" + sha, 1, false) == null;
         List<Release> all = List.of(patch, base);
         assert Release.newest(all) == patch;
         assert patch.shouldInstall(all, 41, "");

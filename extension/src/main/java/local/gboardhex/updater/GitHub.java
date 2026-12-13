@@ -40,7 +40,13 @@ final class GitHub {
             check(request);
             try (InputStream in = request.getInputStream()) {
                 ByteArrayOutputStream data = new ByteArrayOutputStream();
-                in.transferTo(data);
+                // Run in the keyboard process. Bound the response even when no length is supplied.
+                byte[] buffer = new byte[16384];
+                for (int n; (n = in.read(buffer)) != -1;) {
+                    if (Thread.currentThread().isInterrupted()) throw new UpdateError("Check paused.");
+                    if (data.size() + n > 4 * 1024 * 1024) throw new UpdateError("GitHub release list is too large.");
+                    data.write(buffer, 0, n);
+                }
                 JSONArray items = new JSONArray(data.toString(StandardCharsets.UTF_8.name()));
                 for (int i = 0; i < items.length(); i++) {
                     JSONObject item = items.getJSONObject(i);

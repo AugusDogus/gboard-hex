@@ -23,7 +23,7 @@ import org.json.JSONException;
 public final class UpdateJob extends JobService {
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     // Job IDs are shared with Gboard and its bundled libraries.
-    static final int ID = 0x484558;
+    private static final int ID = 0x484558;
     private Future<?> work;
 
     static SharedPreferences state(Context context) {
@@ -84,7 +84,14 @@ public final class UpdateJob extends JobService {
             Release latest = Release.newest(versions);
             if (latest == null) throw new UpdateError("GitHub has no verified stable release.");
             File installed = new File(current.applicationInfo.sourceDir);
-            String hash = Installer.digest(installed);
+            // An installed APK cannot change in place. Cache the digest by Android's install path
+            // to avoid reading the entire keyboard every six hours.
+            SharedPreferences prefs = state(context);
+            String hash = installed.getPath().equals(prefs.getString("path", null)) ? prefs.getString("sha", null) : null;
+            if (hash == null) {
+                hash = Installer.digest(installed);
+                prefs.edit().putString("path", installed.getPath()).putString("sha", hash).apply();
+            }
             if (!latest.shouldInstall(versions, current.getLongVersionCode(), hash)) {
                 report(context, hash.equals(latest.sha) ? "Your keyboard is up to date."
                         : "No verified upgrade for this build. Your keyboard is unchanged.");

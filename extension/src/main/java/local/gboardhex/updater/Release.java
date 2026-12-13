@@ -29,7 +29,7 @@ final class Release {
         if (!header.find() || !digest.matches("sha256:[0-9a-f]{64}") || asset <= 0 || published.isEmpty()) return null;
         String code = header.group(2);
         if (!tag.equals("gboard-" + code) && !tag.matches("hex-" + code + "-[0-9a-f]{7,40}")) return null;
-        if (code.length() > 10) return null;
+        if (code.length() > 10 || code.startsWith("0")) return null;
         return new Release(Long.parseLong(code), header.group(1), published, digest.substring(7), asset, prerelease);
     }
 
@@ -44,6 +44,7 @@ final class Release {
     }
 
     boolean shouldInstall(List<Release> versions, long installedCode, String installedHash) {
+        if (prerelease) return false;
         if (code != installedCode) return code > installedCode;
         if (sha.equals(installedHash)) return false;
         if (code == 176125038 && PILOT.equals(installedHash)) return true;
