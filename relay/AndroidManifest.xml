@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="local.gboardhex.spellrelay"
+    android:versionCode="1"
+    android:versionName="1">
+
+    <!-- Required by the patched Gboard's relay-only spell checker; signature level, so only Morphe-signed apps hold it. -->
+    <permission
+        android:name="local.gboardhex.permission.SPELL_RELAY"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="local.gboardhex.permission.SPELL_RELAY" />
+
+    <queries>
+        <package android:name="com.google.android.inputmethod.latin.hexengine" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/label">
+        <service
+            android:name="local.gboardhex.relay.RelayService"
+            android:exported="true"
+            android:label="@string/label"
+            android:permission="android.permission.BIND_TEXT_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.textservice.SpellCheckerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.textservice.scs"
+                android:resource="@xml/spell_checker" />
+        </service>
+    </application>
+</manifest>

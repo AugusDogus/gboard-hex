@@ -1,0 +1,38 @@
+name: Publish Gboard Hex
+on:
+  push:
+    branches: ['publish/*']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify and publish stable Android packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          tag=${GITHUB_REF_NAME#publish/}
+          source=$(git rev-parse HEAD^)
+          test "$source" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          version=$(scripts/verify_release.sh "$tag" release)
+          cat > "$RUNNER_TEMP/notes" <<NOTES
+          Gboard $version, patched for Hex dictation.
+
+          Install **gboard-hex.apk** first. **gboard-hex-updater.apk** handles automatic keyboard updates on Android 14 and newer. The optional **gboard-hex-spell-relay.apk** keeps spelling suggestions working across keyboard updates.
+
+          [Setup and requirements](https://github.com/$GITHUB_REPOSITORY#install) · [Build from source](https://github.com/$GITHUB_REPOSITORY/blob/$source/docs/development.md)
+          NOTES
+          cd release
+          files=(gboard-hex.apk gboard-hex-spell-relay.apk gboard-hex-updater.apk gboard-hex-voice.mpp)
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh release create "$tag" "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+            --target "$source" --title "Gboard Hex · ${version%%-*}" --notes-file "$RUNNER_TEMP/notes" --latest
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"

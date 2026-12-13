@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Stock Gboard's server flag values, which a renamed Gboard never receives, as StockFlags.java.
+
+Snapshots in flags/:
+  emulator.tsv  reviewed numeric and boolean defaults from a generic Android emulator
+  pixel.tsv     optional private local override, excluded from Git
+StockFlags.java starts from the emulator's values. The Pixel's value wins where the Pixel has a feature on that the
+emulator has off (writing tools, proofreading, Pixel touch handling), and for flags the emulator doesn't report.
+
+Usage:
+  scripts/stock_flags.py snapshot DUMP.txt flags/NAME.tsv   # parse a stock Gboard dump into a snapshot
+  scripts/stock_flags.py generate                           # merge flags/*.tsv into StockFlags.java
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = ROOT / "extension/src/main/java/local/gboardhex/StockFlags.java"
+FLAGS = ROOT / "flags"
+BASE = FLAGS / "emulator.tsv"
+DEVICE = FLAGS / "pixel.tsv"
+
+# name{type=T, finalValue=V, DEFAULT=D, PHENOTYPE=P, ...}; fields vary (OVERRIDE=, OEM=, SYSTEM_SETTING=).
+LINE = re.compile(r"^\s+([A-Za-z0-9_.\-]+)\{type=([^,]+), (.*)\}$")
+FIELD_SPLIT = re.compile(r", (?=[A-Za-z_]+=)")
+TYPES = {"Boolean", "Long", "Double", "String", "byte[]"}
+
+# Voice flags stay at the patched Gboard's defaults: the server's values route dictation to Assistant (NGA),
+# Google's speech servers or new voice UI that the Hex engine patch doesn't hook. Matched as whole words.
+VOICE_WORDS = {
+    "nga", "voice", "dictation", "recognizer", "recognition", "speech", "soda", "asr", "s3", "rambler",
+    "agentic", "audio", "mic", "smartedit", "transcription", "endpointer", "hotword", "jetson",
+}
+
+# Chunked so no generated method nears the 64 KB bytecode limit.
+CHUNK = 300
+
+Flags = dict[str, tuple[str, str]]
+
+
+def parse(dump: str) -> Flags:
+    """The server (PHENOTYPE) value of every non-voice flag in a stock Gboard dump."""
+    flags: Flags = {}
+    for raw in dump.splitlines():
+        match = LINE.match(raw)
+        if not match:
+            continue
+        name, kind, rest = match.groups()
+        if kind not in TYPES or name.startswith("system_setting_") or VOICE_WORDS & set(name.lower().split("_")):
+            continue
+        fields = dict(part.split("=", 1) for part in FIELD_SPLIT.split(rest) if "=" in part)
+        if "PHENOTYPE" in fields:
+            flags[name] = (kind, fields["PHENOTYPE"])
+    return flags
+
+
+def escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def unescape(value: str) -> str:
+    return re.sub(r"\\(.)", lambda m: {"t": "\t", "n": "\n"}.get(m.group(1), m.group(1)), value)
+
+
+def write_snapshot(flags: Flags, path: Path, source: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"# Stock Gboard server flags from {source}: name, type, value", *(
+        f"{name}\t{kind}\t{escape(value)}" for name, (kind, value) in sorted(flags.items())
+    )]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def read_snapshot(path: Path) -> tuple[Flags, str]:
+    flags: Flags = {}
+    source = path.name
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# Stock Gboard server flags from "):
+            source = line.removeprefix("# Stock Gboard server flags from ").split(":", 1)[0]
+            continue
+        if not line or line.startswith("#"):
+            continue
+        name, kind, value = line.split("\t", 2)
+        flags[name] = (kind, unescape(value))
+    return flags, source
+
+
+def merge(base: Flags, device: Flags) -> Flags:
+    merged = dict(base)
+    for name, (kind, value) in device.items():
+        current = merged.get(name)
+        if current is None:
+            merged[name] = (kind, value)
+        elif kind == "Boolean" and current[0] == "Boolean" and value == "true" and current[1] == "false":
+            # On for the Pixel, off for a generic device: a device- or account-gated feature.
+            merged[name] = (kind, value)
+    return merged
+
+
+def java_string(value: str) -> str:
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return '"' + "".join(c if 0x20 <= ord(c) < 0x7F else f"\\u{ord(c):04x}" for c in escaped) + '"'
+
+
+def render(flags: Flags, sources: str) -> str:
+    entries = sorted(flags.items())
+    chunks = [entries[i : i + CHUNK] for i in range(0, len(entries), CHUNK)]
+    methods = []
+    for index, chunk in enumerate(chunks):
+        lines = "\n".join(
+            f"        map.put({java_string(name)}, new String[] {{{java_string(kind)}, {java_string(value)}}});"
+            for name, (kind, value) in chunk
+        )
+        methods.append(f"    private static void put{index}(Map<String, String[]> map) {{\n{lines}\n    }}")
+    calls = "\n".join(f"        put{index}(map);" for index in range(len(chunks)))
+    return f"""// Generated by scripts/stock_flags.py from {sources}. Do not edit.
+package local.gboardhex;
+
+import java.util.HashMap;
+import java.util.Map;
+
+final class StockFlags {{
+    private StockFlags() {{}}
+
+    static Map<String, String[]> load() {{
+        Map<String, String[]> map = new HashMap<>({len(entries) * 2});
+{calls}
+        return map;
+    }}
+
+{chr(10).join(methods)}
+}}
+"""
+
+
+def generate() -> None:
+    snapshots = [path for path in (BASE, DEVICE) if path.is_file()]
+    if not snapshots:
+        sys.exit(f"No snapshots in {FLAGS}; run `scripts/stock_flags.py snapshot DUMP.txt flags/NAME.tsv` first.")
+    base, base_source = read_snapshot(BASE) if BASE.is_file() else ({}, "")
+    device, device_source = read_snapshot(DEVICE) if DEVICE.is_file() else ({}, "")
+    merged = merge(base, device)
+    sources = " + ".join(s for s in (base_source, device_source) if s)
+    OUTPUT.write_text(render(merged, sources), encoding="utf-8")
+    print(f"Wrote {len(merged)} stock server flags to {OUTPUT} ({sources})")
+
+
+def main() -> None:
+    if len(sys.argv) == 4 and sys.argv[1] == "snapshot":
+        dump, target = Path(sys.argv[2]), Path(sys.argv[3])
+        flags = parse(dump.read_text(errors="replace"))
+        if len(flags) < 100:
+            sys.exit(f"Only {len(flags)} server flags found in {dump}; is it a stock Gboard dump with FlagManager output?")
+        write_snapshot(flags, target, dump.stem)
+        print(f"Wrote {len(flags)} server flags to {target}")
+    elif len(sys.argv) == 2 and sys.argv[1] == "generate":
+        generate()
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

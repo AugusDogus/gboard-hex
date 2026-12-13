@@ -1,0 +1,17 @@
+build/
+*/build/
+.gradle/
+.kotlin/
+__pycache__/
+deps/morphe-desktop-2.5.0-all.jar
+deps/patches-2.5.0.mpp
+deps/morphe-data
+deps/gplay-apk-downloader/
+deps/gplay-venv/
+.aurora/
+
+flags/pixel.tsv
+*.apk
+*.xapk
+*.keystore
+*.jks
