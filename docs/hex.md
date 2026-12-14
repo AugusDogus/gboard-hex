@@ -28,7 +28,7 @@ cd android
 
 1. Copy `app/build/outputs/apk/debug/app-debug.apk` from the `hex/android` directory to your phone and open it. If Android prompts you, allow your file manager to install the APK.
 2. Open **Hex**, grant microphone permission and complete setup. If prompted, temporarily enable and choose the Hex keyboard.
-3. Turn on **Labs → Dictation → Speech recognizer for apps**. [Return to step 2 of the keyboard setup](../README.md#install).
+3. Turn on **Labs → Dictation → Speech recognizer for apps**. [Install the keyboard](../README.md#install) or [try dictation](../README.md#connect-hex-for-dictation) if you already have it.
 
 This build uses the package name `ly.anoma.hex` and your local debug signing key. If Android reports a signing conflict with an existing Hex installation, seek a compatible update from its original signer. Uninstalling Hex can erase settings and local data. Hex Preview uses a different package name and can coexist with this build.
 

@@ -16,19 +16,27 @@
 
 Tap the mic, speak, then tap again. [Hex](https://github.com/anomalyco/hex) transcribes on your phone and inserts the finished text. You can go straight back to glide typing, suggestions and clipboard history.
 
-Gboard Hex installs alongside Google’s Gboard. **One APK** includes the keyboard, spell checker and updater. Hex runs as a separate app.
+Gboard Hex installs alongside Google’s Gboard. **One APK** includes the keyboard, spell checker and updater. You only need the separate Hex app for dictation.
 
 ## Install
 
+> [!IMPORTANT]
+> **For Hex dictation**, look for **Labs → Dictation → Speech recognizer for apps** in [Hex for Android](https://anoma.ly/hex/android).
+> [Preview 2675](https://github.com/anomalyco/hex/releases/tag/android-preview-2675) lacks this switch. **Answer apps’ speech requests** opens a separate overlay.
+> If the switch is missing, wait for a [compatible Android release](https://github.com/anomalyco/hex/releases) or [build Hex from unmodified upstream source](docs/hex.md).
+
 **ARM64 · Android 12L or later** · Tested on a Pixel 8 Pro running Android 17 with Gboard 18.8.3.
 
-1. **Check [Hex for Android](https://anoma.ly/hex/android).** Allow microphone access and turn on **Labs → Dictation → Speech recognizer for apps**. That switch is required for Gboard’s mic. If it’s missing, as in Preview 2675, [use a compatible Hex build](docs/hex.md).
-2. **[Download the keyboard APK](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk)** and open it. If prompted, allow installation from your browser or file manager.
-3. **Enable Gboard Hex.** Go to **Settings → System → Keyboard → On-screen keyboard**. Enable the new Gboard, then select it in Android’s keyboard picker.
-4. **Try dictation.** Tap the mic in a text field, grant microphone access if prompted, say “the green apple,” then tap again.
+1. **[Download the keyboard APK](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk)** and open it. If prompted, allow installation from your browser or file manager.
+2. **Enable Gboard Hex.** Go to **Settings → System → Keyboard → On-screen keyboard**. Enable the new Gboard, then select it in Android’s keyboard picker.
 
 > [!TIP]
 > Both keyboards can appear as **Gboard**. Tap the gear. If you see **Keyboard updates**, you’re using Gboard Hex.
+
+### Connect Hex for dictation
+
+1. Open Hex, allow microphone access and turn on **Labs → Dictation → Speech recognizer for apps**.
+2. In a text field, tap Gboard’s mic, grant microphone access if prompted, say “the green apple,” then tap again.
 
 ## Spell checking
 
