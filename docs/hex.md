@@ -1,8 +1,8 @@
 # Get Hex for dictation
 
-Gboard Hex needs Hex’s Android speech recognition service. If you already have **Labs → Dictation → Speech recognizer for apps**, enable it and [continue with the keyboard](../README.md#install). You can skip this build.
+Hex is available from [Google Play](https://play.google.com/store/apps/details?id=ly.anoma.hex) and the [official Hex Preview page](https://anoma.ly/hex/android). If you already have Hex, check **Labs → Dictation → Speech recognizer for apps** first. If the switch is there, turn it on and [continue with the keyboard](../README.md#install). You can skip the build below.
 
-Hex Preview `0.2.3-preview.2675` predates the service. The [upstream revision used below](https://github.com/anomalyco/hex/tree/a094b85ec4c998110280c619954d3488b85e3074/android) includes it. Both can display version 0.2.3, so look for the switch.
+[Hex Preview 2675](https://github.com/anomalyco/hex/releases/tag/android-preview-2675) supports dictation in Hex’s own keyboard. It predates the [Android speech recognition service](https://github.com/anomalyco/hex/commit/5e82069248b980a62ec25846b00afff98e4967a9) that lets Gboard use Hex directly. The [upstream revision below](https://github.com/anomalyco/hex/tree/a094b85ec4c998110280c619954d3488b85e3074/android) includes the service. Both builds can display version 0.2.3, so check for the switch.
 
 ## Build the app
 
