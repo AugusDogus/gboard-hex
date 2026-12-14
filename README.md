@@ -1,44 +1,85 @@
 <h1 align="center">Gboard Hex</h1>
 
-<p align="center">Type with Gboard. Dictate with Hex.</p>
+<p align="center"><strong>Type with Gboard. Dictate with Hex.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk">Download APK</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#automatic-updates">Automatic updates</a> ·
-  <a href="docs/development.md">Development</a>
+  <a href="#install">Get started</a> ·
+  <a href="https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk">Download keyboard APK</a> ·
+  <a href="#automatic-updates">Updates</a> ·
+  <a href="docs/development.md">Build from source</a>
 </p>
 
 <p align="center">
-  <img src="docs/media/keyboard.svg" width="660" alt="Illustration of Gboard with a glowing microphone and a waveform next to Listening.">
+  <img src="docs/media/keyboard.svg" width="660" alt="Illustrated demo of a tap on Gboard’s microphone, the listening indicator, and the finished message appearing in the text field.">
 </p>
 
-Tap Gboard’s mic, speak, then tap again. [Hex](https://github.com/anomalyco/hex/tree/dev/android) transcribes on your phone and inserts the finished text. The mic ring follows your voice. You can go straight back to glide typing, suggestions and clipboard history on the same keyboard.
+Tap the mic, speak, then tap again. [Hex](https://github.com/anomalyco/hex/tree/dev/android) transcribes on your phone and inserts the finished text. You can go straight back to glide typing, suggestions and clipboard history.
 
-This is a [Morphe](https://github.com/MorpheApp/morphe-manager) patch. The patched keyboard installs alongside the original Gboard, so you can switch back at any time.
+Gboard Hex installs alongside Google’s Gboard. **One APK** includes the keyboard, spell checker and updater. For Hex dictation, install [Hex for Android](docs/hex.md) separately.
 
 ## Install
 
-1. **Set up Hex.** In Hex for Android, allow microphone access and turn on **Labs → Dictation → Speech recognizer for apps**. If that option is missing, you need a newer Hex build. Hex Preview 0.2.3 lacks it.
-2. **Install [Gboard Hex](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk)** on an ARM64 phone. Under **Settings → System → Keyboard → On-screen keyboard**, enable the new Gboard and select it in the keyboard switcher. The two keyboards can have the same name.
-3. **Tap the mic** in a text field. Allow microphone access if prompted. Words appear together when you stop. If Google handles dictation, check the Hex lab and turn off **Assistant voice typing** in the patched keyboard.
+**ARM64 · Android 12L or later** · Tested on a Pixel 8 Pro running Android 17 with Gboard 18.8.3.
 
-For spelling corrections, choose **Gboard Hex** under **Settings → System → Languages → Spell checker**. Tap a misspelled word to see corrections above the keys. If you installed the old **Gboard Hex spell check** app, switch to **Gboard Hex** before uninstalling it. If an app stops checking spelling after a keyboard update, reopen the text field or restart that app.
+1. **Set up Hex.** Allow microphone access and turn on **Labs → Dictation → Speech recognizer for apps**. Hex Preview `0.2.3-preview.2675` lacks this switch. If it’s missing, [build Hex from source](docs/hex.md) on a computer.
+2. **[Download the keyboard APK](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk)** and open it. If prompted, allow installation from your browser or file manager.
+3. **Enable Gboard Hex.** Go to **Settings → System → Keyboard → On-screen keyboard**. Enable the new Gboard, then select it in Android’s keyboard picker.
+4. **Try dictation.** Tap the mic in a text field, grant microphone access if prompted, say “the green apple,” then tap again.
+
+> [!TIP]
+> Both keyboards can appear as **Gboard**. Tap the gear. If you see **Keyboard updates**, you’re using Gboard Hex.
+
+## Spell checking
+
+Search Android Settings for **Spell checker**. On Pixel, open **System → Keyboard → Spell checker**. Turn on **Use spell checker** and choose **Gboard Hex** as the default.
+
+In a supported app, tap a misspelling like `speling` to see **spelling** above the keys.
 
 ## Automatic updates
 
-On Android 14 or newer, tap the gear on the patched keyboard. Open **Keyboard updates**, switch on **Automatic updates** and enable **Allow from this source** in Android settings. Return to the keyboard and tap **Check for updates** to check immediately.
+On **Android 14 or later**, tap the gear → **Keyboard updates** → **Automatic updates**. Enable **Allow from this source** for the patched Gboard, then return and tap **Check for updates**.
 
-Gboard Hex checks GitHub about every six hours while idle, including on mobile data. If an app is connected to the built-in spell checker, automatic updates wait for the next check. Close active editors before updating manually. Gboard Hex verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Turn the switch off to stop automatic checks.
+The keyboard checks GitHub about every six hours while idle, including on mobile data. It waits if the spell checker is in use. Android may ask for confirmation. No computer is needed. Hex updates separately.
 
-**Moving from the old updater?** Install the latest keyboard over your existing one, then enable automatic updates in the keyboard. Once the switch stays on, uninstall **Gboard Hex Updates**.
+For manual updates, save your drafts, close the apps you were typing in, and install the [latest APK](https://github.com/AugusDogus/gboard-hex/releases/latest/download/gboard-hex.apk) over your current copy.
 
-## Compatibility and trust
+## Help
 
-Tested with Gboard 18.8.3 on a Pixel 8 Pro running Android 17. Gboard changes can break the patches. [Releases](https://github.com/AugusDogus/gboard-hex/releases) include the patch bundle and checksums if you prefer to [build your own](docs/development.md).
+<details>
+<summary><strong>How can I tell Hex handled my dictation?</strong></summary>
 
-A keyboard can read what you type. Only install builds you trust. The patched APK has a different signature from Google’s and retains Gboard’s network features. If Hex is unavailable, Gboard can fall back to its own voice typing.
+If your Hex build includes **Labs → Diagnostics**, open it right after dictating. Under **Last dictation**, look for “as the phone’s speech recognizer” and check that the recording duration matches your test.
 
-Independent project. No affiliation with Google, Hex or Morphe. [GPL-3.0-or-later](LICENSE) covers the patch and update code. Gboard belongs to Google.
+</details>
 
-The keyboard update screen uses the [Hex Android mark](https://github.com/anomalyco/hex/blob/dev/android/app/src/main/res/drawable/hex_mark.xml) under the [MIT license](docs/hex-license.txt).
+<details>
+<summary><strong>Moving from the old helper apps</strong></summary>
+
+Update the keyboard first. Then remove each helper once its replacement works.
+
+- Before removing **Gboard Hex spell check**, select **Gboard Hex** in Android’s spell checker settings and test a correction.
+- Before removing **Gboard Hex Updates**, grant the keyboard its own install permission and check that **Automatic updates** stays on.
+
+</details>
+
+<details>
+<summary><strong>The mic still uses Google voice typing</strong></summary>
+
+Check that both apps have microphone permission and **Speech recognizer for apps** is on in Hex. In the patched keyboard’s **Voice typing** settings, turn off **Assistant voice typing** if available.
+
+</details>
+
+<details>
+<summary><strong>Spelling stopped working after an update</strong></summary>
+
+Android can keep a disconnected spell-check session open across apps. Save your drafts, then close and reopen the app you were typing in during the update. If it stays running, use **App info → Force stop** for that app and reopen it.
+
+</details>
+
+## Privacy and trust
+
+Hex processes speech locally. Gboard receives the text and retains its network features. **If Hex is unavailable, Gboard can fall back to its own voice typing.**
+
+A keyboard can read what you type. The [release APK](https://github.com/AugusDogus/gboard-hex/releases/latest) carries this project’s signature. The updater verifies the package, signing certificate, version and SHA-256 digest. [Verify a download](docs/development.md#verify-a-release) or [build your own](docs/development.md).
+
+Independent [Morphe](https://github.com/MorpheApp/morphe-manager) patch. No affiliation with Google, Hex or Morphe. [GPL-3.0-or-later](LICENSE) covers the patch and updater code. Gboard belongs to Google. The [Hex mark](https://github.com/anomalyco/hex/blob/dev/android/app/src/main/res/drawable/hex_mark.xml) is used under the [MIT license](docs/hex-license.txt).

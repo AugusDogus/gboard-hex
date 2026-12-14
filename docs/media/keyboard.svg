@@ -1,9 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="550" viewBox="0 0 960 550" font-family="Roboto, Arial, sans-serif">
+  <title>From a tap on the microphone to a finished message</title>
+  <desc>Illustration of Gboard Hex listening, then inserting the phrase “The green apple.”</desc>
+  <style>
+    .placeholder, .toolbar, .tap { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .placeholder { animation: prompt 7s infinite }
+      .result { animation: insert 7s infinite }
+      .listening { animation: listen 7s infinite }
+      .toolbar { animation: tools 7s infinite }
+      .tap { animation: tap 7s infinite }
+      .level { transform-origin: 0 181px; animation: speak .54s ease-in-out infinite alternate }
+      .level:nth-child(2n) { animation-duration: .32s }
+      .level:nth-child(3n) { animation-delay: -.28s }
+      .level:nth-child(4n) { animation-duration: .23s }
+      .ring { animation: pulse .46s ease-in-out infinite alternate }
+    }
+    @keyframes prompt { 0%, 55%, 99%, 100% { opacity: 1 } 58%, 96% { opacity: 0 } }
+    @keyframes insert { 0%, 58%, 99%, 100% { opacity: 0 } 61%, 96% { opacity: 1 } }
+    @keyframes listen { 0%, 12%, 57%, 100% { opacity: 0 } 15%, 54% { opacity: 1 } }
+    @keyframes tools { 0%, 12%, 60%, 100% { opacity: 1 } 15%, 57% { opacity: 0 } }
+    @keyframes tap {
+      0%, 8%, 50% { opacity: 0; transform: scale(.68) }
+      11%, 53% { opacity: .65; transform: scale(.9) }
+      18%, 60%, 100% { opacity: 0; transform: scale(1.38) }
+    }
+    @keyframes speak { from { transform: scaleY(.22) } to { transform: scaleY(1.05) } }
+    @keyframes pulse { from { transform: scale(.94) } to { transform: scale(1.12) } }
+  </style>
   <defs>
     <linearGradient id="bg" x1="0" x2="1" y1="1" y2="0">
       <stop stop-color="#abc2fa"/><stop offset=".5" stop-color="#dfdefe"/><stop offset="1" stop-color="#c5efe7"/>
     </linearGradient>
-    <linearGradient id="wave"><stop stop-color="#75e1c3"/><stop offset="1" stop-color="#99caff"/></linearGradient>
     <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
       <feGaussianBlur stdDeviation="19"/>
     </filter>
@@ -15,8 +42,8 @@
   <rect x="140" y="36" width="680" height="478" rx="34" fill="#1c1e24"/>
   <rect x="140" y="36" width="680" height="102" rx="34" fill="#fafbff"/>
   <path d="M140 95h680v32H140z" fill="#fafbff"/>
-  <text x="176" y="92" font-size="29" fill="#212432">Pick up a green apple</text>
-  <path d="M469 63v37" stroke="#4167d6" stroke-width="3"/>
+  <text class="placeholder" x="176" y="92" font-size="29" fill="#717787">Message</text>
+  <text class="result" x="176" y="92" font-size="29" fill="#212432">The green apple.<tspan fill="#4167d6">│</tspan></text>
   <g transform="translate(761 81)">
     <circle r="26" fill="#cee3ff"/>
     <path d="M-10 -10L13 0L-10 10L-7 0Z" fill="#1e3968"/><path d="M-10 0h14" stroke="#cee3ff" stroke-width="2"/>
@@ -26,12 +53,40 @@
     <rect x="-12" y="-12" width="10" height="10" rx="3"/><rect x="2" y="-12" width="10" height="10" rx="3"/>
     <rect x="-12" y="2" width="10" height="10" rx="3"/><rect x="2" y="2" width="10" height="10" rx="3"/>
   </g>
-  <text x="394" y="189" fill="#e0e4ef" font-size="22">Listening…</text>
-  <path stroke="url(#wave)" stroke-width="5" stroke-linecap="round" d="M529 179v4 M538 174v14 M547 165v32 M556 171v20 M565 178v6 M574 169v24 M583 163v36 M592 174v14 M601 179v4"/>
+  <g class="toolbar" fill="none" stroke="#d0d4de" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(340 181)">
+      <circle r="15"/><path d="M-5 -4v1m10 -1v1M-6 4q6 7 12 0"/>
+    </g>
+    <g transform="translate(480 181)">
+      <path d="M-8 -12h-4v27h24v-27H8M-5 0H5M-5 7H2"/><rect x="-7" y="-15" width="14" height="7" rx="2"/>
+    </g>
+    <g transform="translate(620 181)">
+      <path d="M-4 -15h8l1 4 3 2 5 -1 4 7 -4 3v2l3 4 -4 6 -5 -1 -2 1 -1 4h-8l-1 -4 -3 -2 -5 1 -4 -7 4 -3v-2l-3 -4 4 -7 5 1 2 -1z"/>
+      <circle r="5"/>
+    </g>
+  </g>
+  <g class="listening">
+    <text x="443" y="189" text-anchor="middle" fill="#e0e4ef" font-size="22">Listening…</text>
+    <g stroke-width="5" stroke-linecap="round" stroke="#87d9e5">
+      <path class="level" d="M529 177v8"/><path class="level" d="M538 172v18"/>
+      <path class="level" d="M547 165v32"/><path class="level" d="M556 171v20"/>
+      <path class="level" d="M565 175v12"/><path class="level" d="M574 169v24"/>
+      <path class="level" d="M583 163v36"/><path class="level" d="M592 173v16"/>
+      <path class="level" d="M601 177v8"/>
+    </g>
+  </g>
   <g transform="translate(771 181)">
-    <circle r="29" fill="#293954" stroke="#83c1fe" stroke-width="4"/>
-    <path d="M-26 13a29 29 0 0 1 25 -42" fill="none" stroke="#74e4bb" stroke-width="4" stroke-linecap="round"/>
+    <circle r="26" fill="#293954"/>
+    <g class="listening">
+      <g class="ring" fill="none" stroke-width="4">
+        <path d="M-29 0a29 29 0 0 1 29 -29" stroke="#5fa4ff"/>
+        <path d="M0 -29a29 29 0 0 1 29 29" stroke="#ff746c"/>
+        <path d="M29 0a29 29 0 0 1 -29 29" stroke="#ffd461"/>
+        <path d="M0 29a29 29 0 0 1 -29 -29" stroke="#60d396"/>
+      </g>
+    </g>
     <use xlink:href="#mic"/>
+    <circle class="tap" r="30" fill="#c8e0ff" fill-opacity=".45" stroke="#e1efff" stroke-width="3"/>
   </g>
   <g fill="#f1f2f7" text-anchor="middle" font-size="26">
     <g transform="translate(159 225)">
