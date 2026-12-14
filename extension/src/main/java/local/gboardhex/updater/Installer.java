@@ -1,5 +1,6 @@
 package local.gboardhex.updater;
 
+import android.app.ActivityManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -66,6 +67,20 @@ final class Installer {
         return hex(hash.digest());
     }
 
+    // Android can keep a dead TextServicesManager binding after package replacement until
+    // every editor disconnects. Since Android O this API still lists our own services.
+    @SuppressWarnings("deprecation")
+    static void checkSpellSessions(Context context) throws UpdateError {
+        for (ActivityManager.RunningServiceInfo info :
+                context.getSystemService(ActivityManager.class).getRunningServices(Integer.MAX_VALUE)) {
+            if (info.clientCount > 0 && PACKAGE.equals(info.service.getPackageName())
+                    && "com.android.inputmethod.latin.spellcheck.AndroidSpellCheckerService"
+                            .equals(info.service.getClassName())) {
+                throw new UpdateError("Spell checking is in use. The keyboard will retry at the next scheduled check.");
+            }
+        }
+    }
+
     static void submit(Context context, File apk, Release release, boolean manual, String previousPath) throws IOException {
         if (!digest(apk).equals(release.sha)) throw new UpdateError("Download checksum mismatch. Update refused.");
         PackageManager pm = context.getPackageManager();
@@ -100,6 +115,7 @@ final class Installer {
                     || context.getSystemService(android.os.PowerManager.class).isInteractive()))) {
                 throw new UpdateError("Update deferred until the phone is idle.");
             }
+            if (!manual) checkSpellSessions(context);
             session.commit(result.getIntentSender());
             committed = true;
         } finally {

@@ -29,7 +29,7 @@ For spelling corrections, choose **Gboard Hex** under **Settings → System → 
 
 On Android 14 or newer, tap the gear on the patched keyboard. Open **Keyboard updates**, switch on **Automatic updates** and enable **Allow from this source** in Android settings. Return to the keyboard and tap **Check for updates** to check immediately.
 
-Gboard Hex checks GitHub about every six hours while idle, including on mobile data. It verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Turn the switch off to stop automatic checks.
+Gboard Hex checks GitHub about every six hours while idle, including on mobile data. If an app is connected to the built-in spell checker, automatic updates wait for the next check. Close active editors before updating manually. Gboard Hex verifies the package, signing certificate, version and SHA-256 before asking Android to install a stable build. Android can still require confirmation. Turn the switch off to stop automatic checks.
 
 **Moving from the old updater?** Install the latest keyboard over your existing one, then enable automatic updates in the keyboard. Once the switch stays on, uninstall **Gboard Hex Updates**.
 

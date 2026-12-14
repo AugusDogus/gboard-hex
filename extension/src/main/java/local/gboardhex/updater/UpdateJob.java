@@ -101,6 +101,7 @@ public final class UpdateJob extends JobService {
                 report(context, "An update is available. Allow installs from Gboard Hex to continue.");
                 return;
             }
+            if (!manual) Installer.checkSpellSessions(context);
             File apk = new File(context.getCacheDir(), "gboard-hex-update.apk");
             try {
                 report(context, "Downloading the keyboard update…");
